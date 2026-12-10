@@ -70,12 +70,13 @@ SHAPES = {
     # x, y (top of lid), w, h  inside a 120 x 220 viewBox
     "tall": (16, 6, 88, 204),      # 16 oz tall can (Monster, Bang, Ghost...)
     "sleek": (31, 22, 58, 188),    # 12 oz skinny can (Celsius, Alani Nu, Zoa...)
-    "slim": (34, 42, 52, 166),     # 8.4 oz small slim can (Red Bull)
+    "slim": (34, 42, 52, 166),     # 8.4 oz small slim can
+    "slim12": (33, 16, 54, 194),   # 12 oz slim can (Red Bull 12 oz)
     "stubby": (22, 70, 76, 138),   # 11 oz cold brew can
 }
 
 BRAND_SHAPE = {
-    "redbull": "slim", "celsius": "sleek", "zoa": "sleek", "prime": "sleek",
+    "redbull": "slim12", "celsius": "sleek", "zoa": "sleek", "prime": "sleek",
     "alani": "sleek", "coffee": "stubby", "tea": "sleek",
 }
 
@@ -202,32 +203,6 @@ def shade(hexc, f):
     return "#" + "".join(f"{max(0, min(255, v)):02x}" for v in rgb)
 
 
-def ART_redbull(g):
-    c = g.c
-    s = c["band"]
-    blue = c["body"]
-    # checkered trapezoid tiles: top half and bottom half split into 4 tiles
-    tiles = []
-    hw = g.w / 2
-    for row, (y0, y1) in enumerate([(g.t, g.my), (g.my, g.b)]):
-        for col in range(2):
-            x0 = g.x + col * hw
-            colr = blue if (row + col) % 2 == 0 else s
-            tiles.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{hw:.1f}" height="{y1 - y0:.1f}" fill="{colr}"/>')
-    sy = g.my - 4
-    # center emblem area
-    emblem = (f'<ellipse cx="{g.cx}" cy="{sy}" rx="{hw - 2:.1f}" ry="36" fill="{s}"/>'
-              f'<circle cx="{g.cx}" cy="{sy - 10}" r="13" fill="{c["accent2"]}"/>'
-              # two charging bulls, abstract
-              + bull(g.cx - 10.5, sy - 6, 1, c["accent"]) + bull(g.cx + 10.5, sy - 6, -1, c["accent"]) +
-              text(g.cx, sy + 18, g.name, 13, c["accent"], SANS, 900, fit=hw * 2 - 10,
-                   extra='font-style="italic" letter-spacing="-0.5"') +
-              text(g.cx, sy + 27, "ENERGY DRINK", 5.5, "#1f3a8a", SANS, 800, fit=hw * 2 - 16))
-    ed = "" if g.flavor in ("Original",) else (
-        text(g.cx, g.y(0.12), g.flavor.upper() if len(g.flavor) < 14 else g.flavor.upper(), 6.5, c["text"], SANS, 900,
-             fit=g.w - 8) + text(g.cx, g.y(0.17), "EDITION" if g.flavor not in ("Sugarfree", "Zero") else "", 4.5,
-                                   c["text"], SANS, 700))
-    return "".join(tiles) + emblem + ed
 
 
 def bull(x, y, d, col):
@@ -272,161 +247,10 @@ def ART_monster(g):
     return "".join(out)
 
 
-def ART_celsius(g):
-    c = g.c
-    a = c["accent"]
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{c["body"]}"/>',
-           # flavor band across lower middle
-           f'<path d="M{g.x} {g.y(0.48)} C{g.cx - 10} {g.y(0.42)},{g.cx + 10} {g.y(0.56)},{g.r} {g.y(0.5)} '
-           f'L{g.r} {g.y(0.86)} L{g.x} {g.y(0.86)} Z" fill="{a}"/>',
-           f'<rect x="{g.x}" y="{g.y(0.30)}" width="{g.w}" height="2.2" fill="{c["text"]}"/>',
-           text(g.cx, g.y(0.22), "CELSIUS", 14, c["accent3"] if "accent3" in c else "#e11d2e", WIDE, 900,
-                fit=g.w - 10, extra='force font-style="italic"'),
-           text(g.cx, g.y(0.36), "LIVE FIT", 5, c["text"], SANS, 800, extra='letter-spacing="2"'),
-           text(g.cx, g.y(0.41), "ESSENTIAL ENERGY", 3.8, c["text"], SANS, 700, extra='letter-spacing="1"'),
-           ]
-    # fruit circles
-    for fx, fy, fr in ((g.cx - 14, g.y(0.66), 8), (g.cx + 10, g.y(0.62), 6), (g.cx + 4, g.y(0.75), 4)):
-        out.append(f'<circle cx="{fx}" cy="{fy:.1f}" r="{fr}" fill="#fff" opacity="0.35"/>'
-                   f'<circle cx="{fx}" cy="{fy:.1f}" r="{fr * 0.55:.1f}" fill="#fff" opacity="0.35"/>')
-    out.append(flavor_text(g, g.y(0.93), 5.5, c["text"], SANS, 900, maxlen=16))
-    return "".join(out)
 
 
-def ART_ryse(g):
-    c = g.c
-    a = c["accent"]
-    hi, lo = shade(a, 1.25), shade(a, 0.55)
-    gid = f"ry-{slug(g.flavor)}"
-    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="{hi}"/>'
-           f'<stop offset="0.55" stop-color="{a}"/><stop offset="1" stop-color="{lo}"/></linearGradient>',
-           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>']
-    # rising diagonal stripes in the background
-    for i in range(7):
-        x0 = g.x - 40 + i * 22
-        out.append(f'<polygon points="{x0},{g.b} {x0 + 9},{g.b} {x0 + 69},{g.t} {x0 + 60},{g.t}" fill="#fff" opacity="0.07"/>')
-    # logo block
-    out.append(f'<polygon points="{g.cx},{g.y(0.035)} {g.cx + 8},{g.y(0.085)} {g.cx - 8},{g.y(0.085)}" fill="#111"/>')
-    out.append(text(g.cx, g.y(0.19), "RYSE", 26, "#fff", RYSE_FONT, 900, fit=g.w - 16,
-                    extra='force stroke="#111" stroke-width="1.6" paint-order="stroke"'))
-    out.append(f'<rect x="{g.x}" y="{g.y(0.215)}" width="{g.w}" height="3" fill="#111"/>')
-    # big FUEL across the can
-    out.append(text(g.cx, g.y(0.46), "FUEL", 46, "#111", RYSE_FONT, 900, fit=g.w - 8, extra="force"))
-    out.append(text(g.cx - 1.5, g.y(0.46) - 1.5, "FUEL", 46, "#fff", RYSE_FONT, 900, fit=g.w - 8, extra="force"))
-    out.append(text(g.cx, g.y(0.52), "ENERGY", 7, "#111", SANS, 900, extra='letter-spacing="3"'))
-    # slanted flavor ribbon
-    nl = len(flavor_lines(g.flavor.upper(), 13))
-    rh = 9 + nl * 7.5
-    out.append(f'<g transform="rotate(-8 {g.cx} {g.y(0.70)})"><rect x="{g.x - 6}" y="{g.y(0.66)}" width="{g.w + 12}" '
-               f'height="{rh}" fill="#111"/>'
-               + flavor_text(g, g.y(0.66) + 9.5, 6.5, "#fff", RYSE_FONT, 900, maxlen=13, width=g.w - 18)
-               + "</g>")
-    out.append(text(g.cx, g.y(0.93), "ZERO SUGAR · 200MG CAFFEINE", 3.8, ink(lo), SANS, 800, fit=g.w - 14))
-    return "".join(out)
 
 
-def ART_ghost(g):
-    c = g.c
-    a = c["accent"]
-    fg = ink(a, "#111111", "#ffffff")
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{a}"/>',
-           f'<radialGradient id="gh-{slug(g.flavor)}" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/>'
-           f'<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>',
-           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#gh-{slug(g.flavor)})"/>']
-    out.append(text(g.cx, g.y(0.15), "GHOST", 24, "#111", GHOST_FONT, 900, fit=g.w - 14, extra="force"))
-    out.append(f'<rect x="{g.x + 12}" y="{g.y(0.175)}" width="{g.w - 24}" height="9" rx="1" fill="#111"/>')
-    out.append(text(g.cx, g.y(0.175) + 7, "ENERGY", 6.5, a, GHOST_FONT, 900, extra='letter-spacing="3.5"'))
-    # big ghost logo
-    gx, gy, R = g.cx, g.y(0.47), 22
-    out.append(f'<path d="M{gx - R} {gy + R + 6} V{gy} a{R} {R} 0 0 1 {2 * R} 0 V{gy + R + 6} '
-               f'q-{R / 4:.1f} -7 -{R / 2:.1f} 0 q-{R / 4:.1f} 7 -{R / 2:.1f} 0 q-{R / 4:.1f} -7 -{R / 2:.1f} 0 '
-               f'q-{R / 4:.1f} 7 -{R / 2:.1f} 0 z" fill="#fff" stroke="#111" stroke-width="3.2" stroke-linejoin="round"/>')
-    out.append(f'<ellipse cx="{gx - 8}" cy="{gy + 2}" rx="4.2" ry="6.2" fill="#111"/>'
-               f'<ellipse cx="{gx + 8}" cy="{gy + 2}" rx="4.2" ry="6.2" fill="#111"/>'
-               f'<ellipse cx="{gx - 9.2}" cy="{gy - 0.5}" rx="1.3" ry="1.8" fill="#fff"/>'
-               f'<ellipse cx="{gx + 6.8}" cy="{gy - 0.5}" rx="1.3" ry="1.8" fill="#fff"/>')
-    nl = len(flavor_lines(g.flavor.upper(), 12))
-    out.append(f'<rect x="{g.x + 6}" y="{g.y(0.72)}" width="{g.w - 12}" height="{9 + nl * 8.5}" rx="4" fill="#fff" stroke="#111" stroke-width="2"/>')
-    out.append(flavor_text(g, g.y(0.72) + 10.5, 7, "#111", GHOST_FONT, 900, maxlen=12, width=g.w - 22))
-    out.append(text(g.cx, g.y(0.95), "ZERO SUGAR · 200MG CAFFEINE", 3.8, fg, SANS, 800, fit=g.w - 16))
-    return "".join(out)
-
-
-def ART_bang(g):
-    c = g.c
-    a = c["accent"]
-    gid = f"bg-{slug(g.flavor)}"
-    out = [f'<linearGradient id="{gid}" x1="0" x2="1"><stop offset="0" stop-color="{a}"/>'
-           f'<stop offset="0.5" stop-color="{c["accent2"]}"/><stop offset="1" stop-color="{a}"/></linearGradient>',
-           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{c["body"]}"/>',
-           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})" opacity="0.85"/>']
-    # starburst lines
-    for i in range(18):
-        ang = math.pi * 2 * i / 18
-        out.append(f'<line x1="{g.cx + 14:.1f}" y1="{g.y(0.45):.1f}" x2="{g.cx + 14 + 80 * math.cos(ang):.1f}" '
-                   f'y2="{g.y(0.45) + 80 * math.sin(ang):.1f}" stroke="#fff" stroke-width="1.2" opacity="0.25"/>')
-    out.append(vtext(g.cx - 8, g.y(0.43), "BANG", 34, "#fff", WIDE, 900, fit=g.h * 0.7,
-                     extra=f'stroke="{c["body"]}" stroke-width="1.5" force'))
-    out.append(vtext(g.cx + 20, g.y(0.5), "ENERGY", 7, c["body"], WIDE, 900, extra='letter-spacing="3"'))
-    out.append(f'<rect x="{g.x}" y="{g.y(0.86)}" width="{g.w}" height="20" fill="{c["body"]}"/>')
-    out.append(flavor_text(g, g.y(0.86) + 8, 6, "#fff", SANS, 900, maxlen=16))
-    return "".join(out)
-
-
-def ART_reign(g):
-    c = g.c
-    a = c["accent"]
-    gid = f"re-{slug(g.flavor)}"
-    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{shade(a, 1.1)}"/>'
-           f'<stop offset="0.55" stop-color="{shade(a, 0.75)}"/><stop offset="1" stop-color="{shade(a, 0.22)}"/></linearGradient>',
-           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>',
-           f'<rect x="{g.x + 5}" y="{g.t}" width="2.5" height="{g.h}" fill="#111" opacity="0.55"/>',
-           f'<rect x="{g.r - 7.5}" y="{g.t}" width="2.5" height="{g.h}" fill="#111" opacity="0.55"/>']
-    cy = g.y(0.1)
-    out.append(f'<path d="M{g.cx - 16} {cy + 9} L{g.cx - 18} {cy - 7} L{g.cx - 8} {cy + 1} L{g.cx} {cy - 11} '
-               f'L{g.cx + 8} {cy + 1} L{g.cx + 18} {cy - 7} L{g.cx + 16} {cy + 9} Z" fill="#111"/>'
-               f'<circle cx="{g.cx}" cy="{cy - 12}" r="2" fill="#111"/><circle cx="{g.cx - 18}" cy="{cy - 8}" r="1.8" fill="#111"/>'
-               f'<circle cx="{g.cx + 18}" cy="{cy - 8}" r="1.8" fill="#111"/>'
-               f'<rect x="{g.cx - 16}" y="{cy + 11}" width="32" height="3.2" fill="#111"/>'
-               f'<path d="M{g.cx} {cy - 2} l3 4 -3 4 -3 -4 z" fill="{a}"/>')
-    out.append(vtext(g.cx + 11, g.y(0.52), "REIGN", 34, "#fff", REIGN_FONT, 400, fit=g.h * 0.52,
-                     extra='stroke="#111" stroke-width="2" paint-order="stroke" force'))
-    out.append(text(g.cx, g.y(0.835), "TOTAL BODY FUEL", 6, "#fff", COND, 700, extra='letter-spacing="1.2"'))
-    out.append(flavor_text(g, g.y(0.9), 6.5, "#fff", COND, 700, maxlen=16, width=g.w - 20))
-    return "".join(out)
-
-
-def ART_c4(g):
-    c = g.c
-    a = c["accent"]
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{c["body"]}"/>',
-           f'<polygon points="{g.x},{g.y(0.55)} {g.r},{g.y(0.40)} {g.r},{g.y(0.62)} {g.x},{g.y(0.77)}" fill="{a}"/>']
-    # hazard stripes along band edges
-    for i in range(12):
-        x0 = g.x - 10 + i * 9
-        out.append(f'<polygon points="{x0},{g.y(0.98)} {x0 + 4},{g.y(0.98)} {x0 + 10},{g.y(0.92)} {x0 + 6},{g.y(0.92)}" fill="{a}"/>')
-    out.append(text(g.cx, g.y(0.34), "C4", 46, c["text"], WIDE, 900, fit=g.w - 24,
-                    extra=f'stroke="{a}" stroke-width="2" force font-style="italic"'))
-    out.append(text(g.cx, g.y(0.42), "ENERGY", 8, a, WIDE, 900, extra='letter-spacing="4"'))
-    out.append(flavor_text(g, g.y(0.6), 6.5, ink(a), WIDE, 900, maxlen=12))
-    out.append(text(g.cx, g.y(0.86), "EXPLOSIVE ENERGY", 4.5, c["text"], SANS, 800, extra='letter-spacing="1"'))
-    return "".join(out)
-
-
-def ART_alani(g):
-    c = g.c
-    a = c["accent"]
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{a}"/>',
-           f'<path d="M{g.x} {g.y(0.62)} C{g.cx - 20} {g.y(0.5)},{g.cx + 20} {g.y(0.78)},{g.r} {g.y(0.62)} '
-           f'L{g.r} {g.b} L{g.x} {g.b} Z" fill="#fff" opacity="0.35"/>',
-           text(g.cx, g.y(0.34), "alani nu", 20, c["text"], SCRIPT, 700, fit=g.w - 14,
-                extra='force font-style="italic"'),
-           text(g.cx, g.y(0.42), "ENERGY", 6, c["text"], SANS, 800, extra='letter-spacing="4"')]
-    for sx, sy, sr in ((g.x + 14, g.y(0.12), 5), (g.r - 16, g.y(0.18), 4), (g.x + 20, g.y(0.55), 3), (g.r - 12, g.y(0.5), 3.5)):
-        out.append(f'<polygon points="{star_pts(sx, sy, sr, 0.35, 4, 0)}" fill="#fff"/>')
-    out.append(flavor_text(g, g.y(0.74), 8, c["text"], SERIF, 700, maxlen=12, upper=False))
-    out.append(text(g.cx, g.y(0.93), "200MG CAFFEINE", 4, c["text"], SANS, 700, extra='letter-spacing="1"'))
-    return "".join(out)
 
 
 def ART_prime(g):
@@ -450,62 +274,342 @@ def ART_prime(g):
     return "".join(out)
 
 
+
+
+
+
+def fruit_kind(flavor):
+    f = flavor.lower()
+    for k, words in (("melon", ("watermelon", "melon")), ("cherry", ("cherry",)),
+                     ("orange", ("orange", "mango", "peach", "citrus", "tangerine", "mandarin", "dreamsicle", "punch", "tropical", "pineapple")),
+                     ("lemon", ("lemon", "lime", "frost")),
+                     ("berry", ("berry", "razz", "rasp", "grape", "blue")),
+                     ("apple", ("apple", "pear", "kiwi"))):
+        if any(w in f for w in words):
+            return k
+    return "bubbles"
+
+
+def fruit(kind, x, y, s, col):
+    """Simple flavor art: a fruit drawn from circles and wedges (no brand mascots)."""
+    if kind in ("orange", "lemon"):
+        seg = "".join(f'<line x1="{x}" y1="{y}" x2="{x + s * 0.8 * math.cos(i * math.pi / 4):.1f}" '
+                      f'y2="{y + s * 0.8 * math.sin(i * math.pi / 4):.1f}" stroke="#fff" stroke-width="{s * 0.08:.2f}" opacity="0.9"/>'
+                      for i in range(8))
+        return (f'<circle cx="{x}" cy="{y}" r="{s}" fill="{shade(col, 0.85)}"/>'
+                f'<circle cx="{x}" cy="{y}" r="{s * 0.86:.1f}" fill="#fff6d8"/>'
+                f'<circle cx="{x}" cy="{y}" r="{s * 0.78:.1f}" fill="{shade(col, 1.15)}"/>{seg}'
+                f'<circle cx="{x}" cy="{y}" r="{s * 0.12:.1f}" fill="#fff"/>')
+    if kind == "cherry":
+        return (f'<path d="M{x - s * 0.5:.1f} {y} Q{x - s * 0.2:.1f} {y - s * 1.3:.1f} {x + s * 0.4:.1f} {y - s * 1.6:.1f} '
+                f'M{x + s * 0.5:.1f} {y + s * 0.15:.1f} Q{x + s * 0.5:.1f} {y - s * 0.9:.1f} {x + s * 0.4:.1f} {y - s * 1.6:.1f}" '
+                f'stroke="#3f6212" stroke-width="{s * 0.12:.2f}" fill="none"/>'
+                f'<circle cx="{x - s * 0.5:.1f}" cy="{y + s * 0.3:.1f}" r="{s * 0.55:.1f}" fill="#b0102b"/>'
+                f'<circle cx="{x + s * 0.5:.1f}" cy="{y + s * 0.45:.1f}" r="{s * 0.55:.1f}" fill="#d0173a"/>'
+                f'<circle cx="{x - s * 0.68:.1f}" cy="{y + s * 0.12:.1f}" r="{s * 0.14:.1f}" fill="#fff" opacity="0.7"/>'
+                f'<circle cx="{x + s * 0.32:.1f}" cy="{y + s * 0.27:.1f}" r="{s * 0.14:.1f}" fill="#fff" opacity="0.7"/>')
+    if kind == "melon":
+        return (f'<path d="M{x - s} {y - s * 0.3:.1f} A{s} {s} 0 0 0 {x + s} {y - s * 0.3:.1f} Z" fill="#2f9e44"/>'
+                f'<path d="M{x - s * 0.86:.1f} {y - s * 0.3:.1f} A{s * 0.86:.1f} {s * 0.86:.1f} 0 0 0 {x + s * 0.86:.1f} {y - s * 0.3:.1f} Z" fill="#f03e5e"/>'
+                + "".join(f'<ellipse cx="{x + dx * s:.1f}" cy="{y + dy * s:.1f}" rx="{s * 0.06:.2f}" ry="{s * 0.11:.2f}" fill="#222"/>'
+                          for dx, dy in ((-0.4, 0), (0, 0.2), (0.4, 0), (-0.15, -0.12), (0.2, -0.1))))
+    if kind == "berry":
+        return "".join(f'<circle cx="{x + dx * s:.1f}" cy="{y + dy * s:.1f}" r="{s * 0.36:.1f}" fill="{shade(col, 0.75)}"/>'
+                       f'<circle cx="{x + dx * s - s * 0.1:.1f}" cy="{y + dy * s - s * 0.1:.1f}" r="{s * 0.1:.1f}" fill="#fff" opacity="0.6"/>'
+                       for dx, dy in ((-0.4, 0.3), (0.3, 0.3), (-0.05, -0.05), (0.55, -0.15), (-0.55, -0.2), (0.05, 0.6)))
+    if kind == "apple":
+        return (f'<path d="M{x} {y - s * 0.6:.1f} C{x - s * 1.3:.1f} {y - s * 1.1:.1f},{x - s * 1.2:.1f} {y + s * 1.1:.1f},{x} {y + s * 0.9:.1f} '
+                f'C{x + s * 1.2:.1f} {y + s * 1.1:.1f},{x + s * 1.3:.1f} {y - s * 1.1:.1f},{x} {y - s * 0.6:.1f} Z" fill="{shade(col, 0.9)}"/>'
+                f'<path d="M{x} {y - s * 0.6:.1f} q{s * 0.5:.1f} {-s * 0.7:.1f} {s * 0.9:.1f} {-s * 0.5:.1f} q-{s * 0.5:.1f} {s * 0.4:.1f} -{s * 0.9:.1f} {s * 0.5:.1f}z" fill="#3f9b2f"/>')
+    return "".join(f'<circle cx="{x + dx * s:.1f}" cy="{y + dy * s:.1f}" r="{r * s:.1f}" fill="#fff" opacity="0.45"/>'
+                   for dx, dy, r in ((-0.5, 0.2, 0.4), (0.4, -0.3, 0.3), (0.3, 0.5, 0.22), (-0.1, -0.6, 0.18)))
+
+
+def ART_redbull(g):
+    c = g.c
+    s, blue = c["band"], c["body"]
+    hw = g.w / 2
+    out = []
+    # silver can with two blue panels: top-left and bottom-right
+    out.append(f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{s}"/>')
+    out.append(f'<polygon points="{g.x},{g.t - 4} {g.cx + 2},{g.t - 4} {g.cx - 4},{g.my} {g.x},{g.my}" fill="{blue}"/>')
+    out.append(f'<polygon points="{g.cx + 4},{g.my} {g.r},{g.my} {g.r},{g.b} {g.cx - 2},{g.b}" fill="{blue}"/>')
+    sy = g.my - 4
+    out.append(f'<ellipse cx="{g.cx}" cy="{sy + 2}" rx="{hw - 1:.1f}" ry="30" fill="{s}"/>'
+               f'<circle cx="{g.cx}" cy="{sy - 9}" r="10" fill="{c["accent2"]}"/>'
+               + bull(g.cx - 10, sy - 5, 1, c["accent"]) + bull(g.cx + 10, sy - 5, -1, c["accent"]) +
+               text(g.cx, sy + 13, g.name, 13.5, c["accent"], SANS, 900, fit=g.w - 6,
+                    extra='letter-spacing="-0.5"') +
+               text(g.cx, sy + 20, "ENERGY DRINK", 4.6, c["accent"], SANS, 900, fit=g.w - 14, extra='letter-spacing="0.6"'))
+    out.append(text(g.x + 4, g.y(0.06), "With taurine.", 3, "#fff", SANS, 700, anchor="start"))
+    out.append(text(g.x + 4, g.y(0.085), "Highly refreshing.", 3, "#fff", SANS, 700, anchor="start"))
+    if g.flavor not in ("Original",):
+        out.append(f'<rect x="{g.x}" y="{g.y(0.16)}" width="{g.w}" height="10" fill="{c["text"] if g.flavor in ("Sugarfree", "Zero") else c.get("accent", "#e11d2e")}" opacity="0.92"/>')
+        lab = g.flavor.upper() + ("" if g.flavor in ("Sugarfree", "Zero") else " EDITION")
+        out.append(text(g.cx, g.y(0.16) + 7.2, lab, 5.2, blue if g.flavor in ("Sugarfree", "Zero") else "#fff", SANS, 900, fit=g.w - 8))
+    out.append(text(g.x + 4, g.y(0.78), "Vitalizes", 3.2, blue, SANS, 700, anchor="start"))
+    out.append(text(g.x + 4, g.y(0.8), "body and mind.", 3.2, blue, SANS, 700, anchor="start"))
+    return "".join(out)
+
+
+def ART_ryse(g):
+    c = g.c
+    a = c["accent"]
+    fg = ink(a, "#1f1a14", "#ffffff")
+    cream = "#f6e7c6" if fg == "#ffffff" else "#3b2a12"
+    gid = f"ry-{slug(g.flavor)}"
+    g.bg = a
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{shade(a, 1.08)}"/>'
+           f'<stop offset="1" stop-color="{shade(a, 0.7)}"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>']
+    out.append(text(g.cx, g.y(0.065), "ENERGY DRINK", 3.6, "#e11d2e" if fg == "#ffffff" else fg, SANS, 900, extra='letter-spacing="1"'))
+    lines = flavor_lines(g.flavor.upper(), 12)
+    for i, ln in enumerate(lines):
+        out.append(text(g.cx, g.y(0.125) + i * 10, ln, 10, cream, RYSE_FONT, 900, fit=g.w - 26,
+                        extra=f'stroke="{shade(a, 0.5)}" stroke-width="1" paint-order="stroke"'))
+    # 200mg badge
+    bx, by = g.r - 13, g.y(0.2) + (len(lines) - 1) * 4
+    out.append(f'<circle cx="{bx}" cy="{by:.1f}" r="5.5" fill="#fff"/>'
+               + text(bx, by - 0.2, "200", 3.4, "#e11d2e", SANS, 900) + text(bx, by + 2.8, "MG", 2.4, "#e11d2e", SANS, 900))
+    # logo mark: a white tile with a rising notch
+    lx, ly, lw = g.cx, g.y(0.33), 34
+    out.append(f'<rect x="{lx - lw / 2}" y="{ly}" width="{lw}" height="{lw * 0.95:.1f}" fill="{fg}"/>'
+               f'<polygon points="{lx - 11},{ly + 6} {lx - 4},{ly + 6} {lx - 4},{ly + 16} {lx},{ly + 20} {lx + 4},{ly + 16} {lx + 4},{ly + 6} '
+               f'{lx + 11},{ly + 6} {lx + 11},{ly + 22} {lx},{ly + 29} {lx - 11},{ly + 22}" fill="{shade(a, 0.75)}"/>')
+    out.append(text(g.cx + 2, g.y(0.63), "RYSE", 19, fg, WIDE, 900, fit=g.w - 18, extra='letter-spacing="6" force'))
+    out.append(text(g.cx, g.y(0.69), "FUEL ENERGY", 6.5, cream, WIDE, 900, extra='letter-spacing="1.2"'))
+    cols = (("COGNITIVE", "SUPPORT"), ("SUSTAINED", "ENERGY"), ("IMPROVED", "FOCUS"))
+    for i, (l1, l2) in enumerate(cols):
+        x0 = g.x + 17 + i * 27
+        out.append(text(x0, g.y(0.79), l1, 2.9, fg, SANS, 900, fit=24) + text(x0, g.y(0.815), l2, 2.9, fg, SANS, 900, fit=24))
+        if i:
+            out.append(f'<line x1="{x0 - 13.5}" y1="{g.y(0.77)}" x2="{x0 - 13.5}" y2="{g.y(0.825)}" stroke="{fg}" stroke-width="0.4"/>')
+    out.append(text(g.cx, g.y(0.93), "ZERO SUGAR · 200MG CAFFEINE", 3.4, fg, SANS, 800, fit=g.w - 20))
+    return "".join(out)
+
+
+def ART_c4(g):
+    c = g.c
+    a = c["accent"]
+    top = c.get("top", shade(a, 0.55))
+    fg = ink(a)
+    g.bg = a
+    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{a}"/>',
+           f'<path d="M{g.x} {g.t - 5} H{g.r} V{g.y(0.17)} C{g.r - 20} {g.y(0.23)},{g.cx} {g.y(0.14)},{g.cx - 12} {g.y(0.2)} '
+           f'S{g.x + 8} {g.y(0.26)},{g.x} {g.y(0.22)} Z" fill="{top}"/>']
+    lines = flavor_lines(g.flavor.upper(), 13)
+    for i, ln in enumerate(lines):
+        out.append(text(g.cx, g.y(0.06) + i * 7, ln, 6.5, "#fff", WIDE, 900, fit=g.w - 24,
+                        extra='font-style="italic" stroke="#111" stroke-width="0.8" paint-order="stroke"'))
+    zy = g.y(0.06) + len(lines) * 7 - 2
+    out.append(f'<rect x="{g.cx - 13}" y="{zy:.1f}" width="26" height="6" rx="1" fill="#fff"/>'
+               + text(g.cx, zy + 4.5, "ZERO SUGAR", 3.8, "#e11d2e", SANS, 900, fit=23))
+    # the giant C4, black with a white edge
+    out.append(text(g.cx - 6, g.y(0.64), "C4", 80, "#111", WIDE, 900, fit=g.w - 30,
+                    extra='font-style="italic" stroke="#fff" stroke-width="1.6" paint-order="stroke" force'))
+    out.append(vtext(g.r - 5, g.y(0.42), "PERFORMANCE ENERGY", 5.2, "#111", WIDE, 900, fit=g.h * 0.36,
+                     extra='font-style="italic"'))
+    out.append(f'<rect x="{g.cx - 22}" y="{g.y(0.72)}" width="44" height="8" rx="4" fill="#e11d2e" stroke="#fff" stroke-width="0.8"/>'
+               + text(g.cx, g.y(0.72) + 5.8, "SPORT + FITNESS", 4.6, "#fff", SANS, 900, fit=38))
+    out.append(text(g.cx, g.y(0.83), "PERFORMANCE", 8, "#111" if fg != "#ffffff" else "#fff", WIDE, 900, fit=g.w - 30,
+                    extra='font-style="italic" force'))
+    out.append(text(g.cx, g.y(0.87), "ENERGY DRINK", 3.8, "#111" if fg != "#ffffff" else "#fff", SANS, 900, extra='letter-spacing="1"'))
+    return "".join(out)
+
+
+def ghost_icon(x, y, r, fill="#fff", line="#111"):
+    return (f'<path d="M{x - r} {y + r * 1.25:.1f} V{y} a{r} {r} 0 0 1 {2 * r} 0 V{y + r * 1.25:.1f} '
+            f'q-{r / 4:.1f} -{r * 0.35:.1f} -{r / 2:.1f} 0 q-{r / 4:.1f} {r * 0.35:.1f} -{r / 2:.1f} 0 q-{r / 4:.1f} -{r * 0.35:.1f} -{r / 2:.1f} 0 '
+            f'q-{r / 4:.1f} {r * 0.35:.1f} -{r / 2:.1f} 0 z" fill="{fill}" stroke="{line}" stroke-width="{r * 0.16:.2f}" stroke-linejoin="round"/>'
+            f'<ellipse cx="{x - r * 0.36:.1f}" cy="{y + r * 0.1:.1f}" rx="{r * 0.18:.2f}" ry="{r * 0.28:.2f}" fill="{line}"/>'
+            f'<ellipse cx="{x + r * 0.36:.1f}" cy="{y + r * 0.1:.1f}" rx="{r * 0.18:.2f}" ry="{r * 0.28:.2f}" fill="{line}"/>')
+
+
+def ART_ghost(g):
+    c = g.c
+    a = c["accent"]
+    gid = f"gh-{slug(g.flavor)}"
+    dark = shade(a, 0.45)
+    g.bg = a
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="{shade(a, 0.7)}"/>'
+           f'<stop offset="0.5" stop-color="{a}"/><stop offset="1" stop-color="{shade(a, 1.25)}"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>']
+    for i in range(4):  # soft paint streaks
+        y0 = g.y(0.25 + i * 0.17)
+        out.append(f'<path d="M{g.x - 4} {y0 + 10} C{g.cx - 10} {y0 - 6},{g.cx + 10} {y0 + 16},{g.r + 4} {y0}" '
+                   f'stroke="#fff" stroke-width="{5 - i}" fill="none" opacity="0.14"/>')
+    out.append(text(g.cx, g.y(0.075), "ENERGY", 9, "#111", WIDE, 900, fit=34, extra='font-style="italic" force'))
+    out.append(text(g.cx, g.y(0.105), "ZERO SUGAR", 3.2, "#111", SANS, 900, extra='letter-spacing="0.8"'))
+    out.append(ghost_icon(g.r - 12, g.y(0.05), 5.5))
+    out.append(f'<g transform="rotate(-82 {g.cx} {g.y(0.43)})">'
+               + text(g.cx, g.y(0.43) + 11, "GHOST", 32, "#fff", GHOST_FONT, 900, fit=g.h * 0.5,
+                      extra=f'stroke="#111" stroke-width="2.4" paint-order="stroke" force') + "</g>")
+    out.append(fruit(fruit_kind(g.flavor), g.cx + 10, g.y(0.72), 8, a))
+    nl = len(flavor_lines(g.flavor.upper(), 12))
+    out.append(flavor_text(g, g.y(0.81), 7, "#fff", GHOST_FONT, 900, maxlen=12, width=g.w - 24).replace(
+        'fill="#fff"', 'fill="#fff" stroke="#111" stroke-width="1.6" paint-order="stroke" vector-effect="non-scaling-stroke"'))
+    out.append(f'<rect x="{g.x + 8}" y="{g.y(0.9)}" width="11" height="12" rx="1.5" fill="#fff" stroke="#111" stroke-width="0.7"/>'
+               + text(g.x + 13.5, g.y(0.9) + 7, "0", 6, "#111", SANS, 900) + text(g.x + 13.5, g.y(0.9) + 10.5, "SUGAR", 2.4, "#111", SANS, 900))
+    out.append(text(g.cx + 6, g.y(0.935), "NATURAL & ARTIFICIAL FLAVOR", 2.8, ink(shade(a, 1.25)), SANS, 800, fit=g.w - 36))
+    return "".join(out)
+
+
+def ART_alani(g):
+    c = g.c
+    a = c["accent"]
+    gid = f"al-{slug(g.flavor)}"
+    fg = "#ffffff" if ink(a) == "#ffffff" or True else "#111"
+    deep = shade(a, 0.62)
+    g.bg = "#ffffff"
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(a, 0.85)}"/>'
+           f'<stop offset="1" stop-color="{deep}"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>']
+    # bubbles and the flavor's fruit, scattered like the real cans
+    k = fruit_kind(g.flavor)
+    for fx, fy, fs in ((g.x + 10, g.y(0.3), 4.5), (g.r - 10, g.y(0.52), 5), (g.x + 9, g.y(0.66), 4)):
+        out.append(fruit(k, fx, fy, fs, a))
+    for sx, sy, sr in ((g.r - 12, g.y(0.24), 3.5), (g.x + 12, g.y(0.47), 2.5), (g.r - 9, g.y(0.72), 2.5)):
+        out.append(f'<polygon points="{star_pts(sx, sy, sr, 0.35, 4, 0)}" fill="#fff" opacity="0.85"/>')
+    lines = flavor_lines(g.flavor.upper(), 10)
+    for i, ln in enumerate(lines):
+        out.append(text(g.cx, g.y(0.07) + i * 6.5, ln, 6, "#fff", SANS, 900, fit=g.w - 14))
+    out.append(text(g.cx, g.y(0.07) + len(lines) * 6.5 - 1, "FLAVORED WITH OTHER NATURAL FLAVORS", 2.2, "#fff", SANS, 700, fit=g.w - 18))
+    # script logo running up the can
+    out.append(f'<g transform="translate({g.cx + 4} {g.y(0.47)}) rotate(-78)">'
+               + text(0, 0, "Alani", 24, "#fff", SCRIPT, 700, fit=g.h * 0.36, extra="force") + "</g>")
+    out.append(vtext(g.cx + 12, g.y(0.25), "NU", 7, "#fff", SANS, 900, extra='letter-spacing="1"', rot=0))
+    out.append(text(g.cx, g.y(0.76), "ENERGY", 9, "#fff", WIDE, 900, fit=g.w - 20))
+    out.append(f'<circle cx="{g.r - 10}" cy="{g.y(0.82)}" r="4.6" fill="#fff"/>'
+               + text(g.r - 10, g.y(0.82) + 0.3, "200", 2.8, deep, SANS, 900) + text(g.r - 10, g.y(0.82) + 2.8, "MG", 2, deep, SANS, 900))
+    out.append(f'<rect x="{g.x}" y="{g.y(0.88)}" width="{g.w}" height="{g.h}" fill="#fff"/>')
+    out.append(text(g.cx, g.y(0.925), "ENERGY DRINK", 4.2, "#14b8a6", SANS, 900, extra='letter-spacing="1"'))
+    return "".join(out)
+
+
+def ART_celsius(g):
+    c = g.c
+    a = c["accent"]
+    gid = f"ce-{slug(g.flavor)}"
+    g.bg = "#ffffff"
+    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="#fbfbfa"/>',
+           f'<linearGradient id="{gid}" x1="0" y1="1" x2="0.6" y2="0"><stop offset="0" stop-color="{shade(a, 0.35)}"/>'
+           f'<stop offset="0.55" stop-color="{shade(a, 0.8)}"/><stop offset="1" stop-color="{a}"/></linearGradient>']
+    words = g.flavor.upper().split()
+    out.append(text(g.cx, g.y(0.04), words[-1], 3.2, a, SANS, 900, extra='letter-spacing="0.6"'))
+    # the big "C" mark plus its little degree ring
+    cx, cy, r = g.cx + 1, g.y(0.2), 13
+    a0, a1 = math.radians(-40), math.radians(40)
+    p0 = (cx + r * math.cos(a0), cy + r * math.sin(a0))
+    p1 = (cx + r * math.cos(a1), cy + r * math.sin(a1))
+    out.append(f'<path d="M{p0[0]:.1f} {p0[1]:.1f} A{r} {r} 0 1 0 {p1[0]:.1f} {p1[1]:.1f}" stroke="url(#{gid})" '
+               f'stroke-width="9" fill="none"/>')
+    out.append(f'<circle cx="{cx - 17}" cy="{cy - 12}" r="2.3" fill="none" stroke="#222" stroke-width="1.3"/>')
+    out.append(text(g.cx, g.y(0.38), "CELSIUS.", 10.5, "#1a1a1a", WIDE, 900, fit=g.w - 10, extra="force"))
+    out.append(text(g.cx + 12, g.y(0.42), "LIVE FIT", 3.6, a, SANS, 900, extra='letter-spacing="0.4"'))
+    out.append(fruit(fruit_kind(g.flavor), g.cx - 4, g.y(0.52), 9, a))
+    for i in range(4):
+        out.append(f'<circle cx="{g.cx + 9 + i * 3}" cy="{g.y(0.47) - i * 3:.1f}" r="{1 - i * 0.15:.2f}" fill="none" stroke="#999" stroke-width="0.4"/>')
+    if words[0] == "SPARKLING" and len(words) > 1:
+        out.append(text(g.cx, g.y(0.64), "SPARKLING", 6.4, "#1a1a1a", SANS, 900, fit=g.w - 16))
+        rest = " ".join(words[1:])
+        out.append(text(g.cx, g.y(0.685), rest, 6.4, a, SANS, 900, fit=g.w - 14))
+    else:
+        for i, ln in enumerate(flavor_lines(g.flavor.upper(), 12)[:2]):
+            out.append(text(g.cx, g.y(0.64) + i * 7, ln, 6.4, a if i else "#1a1a1a", SANS, 900, fit=g.w - 14))
+    for i, s in enumerate(("+ ESSENTIAL ENERGY", "+ ZERO SUGAR", "+ 200MG CAFFEINE")):
+        out.append(text(g.x + 9, g.y(0.75) + i * 4.6, s, 3.2, "#1a1a1a", SANS, 900, anchor="start"))
+    out.append(f'<rect x="{g.x + 9}" y="{g.y(0.85)}" width="8" height="9" rx="1" fill="#1a1a1a"/>'
+               + text(g.x + 13, g.y(0.85) + 5.5, "0", 4.5, "#fff", SANS, 900) + text(g.x + 13, g.y(0.85) + 8.2, "SUGAR", 1.8, "#fff", SANS, 900))
+    return "".join(out)
+
+
+def ART_bang(g):
+    c = g.c
+    a = c["accent"]
+    a2 = c["accent2"]
+    gid = f"bg-{slug(g.flavor)}"
+    g.bg = "#ffffff"
+    out = [f'<linearGradient id="{gid}" x1="0" x2="1"><stop offset="0" stop-color="#c9ced6"/>'
+           f'<stop offset="0.45" stop-color="#ffffff"/><stop offset="1" stop-color="#b8bec7"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>',
+           # slanted top band
+           f'<polygon points="{g.x},{g.t - 4} {g.r},{g.t - 4} {g.r},{g.y(0.05)} {g.x},{g.y(0.12)}" fill="{a}"/>',
+           f'<g transform="rotate(-4.6 {g.cx} {g.y(0.06)})">' + text(g.cx, g.y(0.07), "FUEL YOUR DESTINY", 5.4, "#fff", WIDE, 900,
+                                                                     fit=g.w - 16, extra='font-style="italic"') + "</g>"]
+    # the "b" mark: stem plus a ring with a crosshair center
+    rx, ry, rr = g.cx + 4, g.y(0.38), 19
+    out.append(f'<rect x="{g.cx - 22}" y="{g.y(0.15)}" width="9" height="{ry - g.y(0.15) + 8:.1f}" rx="4.5" fill="{a}" stroke="{shade(a, 0.5)}" stroke-width="1"/>')
+    out.append(f'<circle cx="{rx}" cy="{ry}" r="{rr}" fill="#fff" stroke="{a}" stroke-width="8"/>'
+               f'<circle cx="{rx}" cy="{ry}" r="{rr + 4}" fill="none" stroke="{shade(a, 0.5)}" stroke-width="1"/>'
+               f'<circle cx="{rx}" cy="{ry}" r="10" fill="{a2}"/>'
+               f'<circle cx="{rx}" cy="{ry}" r="10" fill="none" stroke="{shade(a, 0.5)}" stroke-width="1.6"/>'
+               f'<line x1="{rx - 14}" y1="{ry}" x2="{rx + 14}" y2="{ry}" stroke="{shade(a, 0.5)}" stroke-width="1.4"/>'
+               f'<line x1="{rx}" y1="{ry - 14}" x2="{rx}" y2="{ry + 14}" stroke="{shade(a, 0.5)}" stroke-width="1.4"/>')
+    out.append(text(g.cx, g.y(0.66), "bang", 26, a, GHOST_FONT, 900, fit=g.w - 20,
+                    extra=f'stroke="{shade(a, 0.45)}" stroke-width="1.4" paint-order="stroke" force'))
+    out.append(text(g.cx, g.y(0.715), "ENERGY", 7, a, WIDE, 900, extra='letter-spacing="0.5"'))
+    for i, ln in enumerate(flavor_lines(g.flavor.upper(), 13)[:2]):
+        out.append(text(g.cx, g.y(0.78) + i * 7, ln, 6.5, shade(a, 0.75), WIDE, 900, fit=g.w - 30))
+    out.append(text(g.cx, g.y(0.9), "NATURAL & ARTIFICIAL FLAVORS", 2.6, "#555", SANS, 800))
+    out.append(f'<circle cx="{g.r - 12}" cy="{g.y(0.82)}" r="5" fill="{a}"/>' + text(g.r - 12, g.y(0.82) + 2.4, "0", 7, "#fff", SANS, 900))
+    return "".join(out)
+
+
+def ART_reign(g):
+    c = g.c
+    a = c["accent"]
+    gid = f"re-{slug(g.flavor)}"
+    g.bg = "#111111"
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{shade(a, 1.35)}"/>'
+           f'<stop offset="1" stop-color="{shade(a, 0.8)}"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="#0f0f10"/>',
+           text(g.cx, g.y(0.06), "BCAA AMINOS", 6.5, a, COND, 700, extra='letter-spacing="0.8"')]
+    # crown
+    cy = g.y(0.25)
+    out.append(f'<path d="M{g.cx - 26} {cy + 8} L{g.cx - 28} {cy - 14} L{g.cx - 14} {cy - 4} L{g.cx} {cy - 20} '
+               f'L{g.cx + 14} {cy - 4} L{g.cx + 28} {cy - 14} L{g.cx + 26} {cy + 8} Z" fill="url(#{gid})"/>'
+               f'<path d="M{g.cx - 8} {cy + 2} L{g.cx} {cy - 8} L{g.cx + 8} {cy + 2} Z" fill="#0f0f10" opacity="0.35"/>')
+    # emblem: three heavy blocks under the crown
+    t, bm = cy + 11, g.y(0.52)
+    out.append(f'<polygon points="{g.cx - 26},{t} {g.cx + 26},{t} {g.cx + 26},{t + 8} {g.cx - 26},{t + 8}" fill="{shade(a, 1.15)}"/>'
+               f'<polygon points="{g.cx - 22},{t + 11} {g.cx - 9},{t + 11} {g.cx - 9},{bm - 6} {g.cx - 15},{bm} {g.cx - 22},{bm - 6}" fill="{a}"/>'
+               f'<polygon points="{g.cx - 5},{t + 11} {g.cx + 5},{t + 11} {g.cx + 5},{bm - 10} {g.cx},{bm - 4} {g.cx - 5},{bm - 10}" fill="{shade(a, 0.8)}"/>'
+               f'<polygon points="{g.cx + 9},{t + 11} {g.cx + 22},{t + 11} {g.cx + 22},{bm - 6} {g.cx + 15},{bm} {g.cx + 9},{bm - 6}" fill="{a}"/>')
+    out.append(text(g.cx, g.y(0.68), "REIGN", 21, a, REIGN_FONT, 400, fit=g.w - 18, extra="force"))
+    out.append(text(g.cx, g.y(0.73), "TOTAL BODY FUEL", 6.4, "#fff", COND, 700, extra='letter-spacing="1.2"'))
+    out.append(f'<circle cx="{g.r - 11}" cy="{g.y(0.83)}" r="4.4" fill="none" stroke="#fff" stroke-width="0.6"/>'
+               + text(g.r - 11, g.y(0.83) + 0.6, "0", 4, "#fff", SANS, 900) + text(g.r - 11, g.y(0.83) + 3, "SUGAR", 1.6, "#fff", SANS, 800))
+    out.append(flavor_text(g, g.y(0.88), 5.6, a, COND, 700, maxlen=18, width=g.w - 30))
+    return "".join(out)
+
+
 def ART_rockstar(g):
     c = g.c
     a = c["accent"]
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{c["body"]}"/>']
-    for i, xo in enumerate((4, 10)):
-        out.append(f'<rect x="{g.x + xo}" y="{g.t}" width="3" height="{g.h}" fill="{a if i == 0 else c["accent2"]}"/>')
-        out.append(f'<rect x="{g.r - xo - 3}" y="{g.t}" width="3" height="{g.h}" fill="{a if i == 0 else c["accent2"]}"/>')
-    out.append(f'<polygon points="{star_pts(g.cx, g.y(0.36), 26, 0.42)}" fill="{a}"/>')
-    out.append(f'<polygon points="{star_pts(g.cx, g.y(0.36), 15, 0.42)}" fill="{c["body"]}"/>')
-    out.append(text(g.cx, g.y(0.66), "ROCKSTAR", 13, c["text"], WIDE, 900, fit=g.w - 30,
-                    extra='force font-style="italic"'))
-    out.append(text(g.cx, g.y(0.72), "ENERGY DRINK", 5, a, SANS, 900, extra='letter-spacing="1.5"'))
-    out.append(flavor_text(g, g.y(0.84), 6, c["text"], SANS, 900, maxlen=13, width=g.w - 32))
-    return "".join(out)
-
-
-def ART_3d(g):
-    c = g.c
-    a = c["accent"]
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{c["body"]}"/>']
-    # isometric cube pattern
-    s = 10
-    for row in range(int(g.h / (s * 1.5)) + 2):
-        for col in range(int(g.w / (s * 1.73)) + 2):
-            x0 = g.x + col * s * 1.73 + (row % 2) * s * 0.866
-            y0 = g.t + row * s * 1.5
-            out.append(f'<polygon points="{x0:.1f},{y0 - s:.1f} {x0 + s * 0.866:.1f},{y0 - s / 2:.1f} {x0:.1f},{y0:.1f} '
-                       f'{x0 - s * 0.866:.1f},{y0 - s / 2:.1f}" fill="{c["band"]}" opacity="0.6"/>')
-    out.append(text(g.cx, g.y(0.5), "3D", 54, c["body"], WIDE, 900, fit=g.w - 16,
-                    extra=f'stroke="{a}" stroke-width="3" force'))
-    out.append(text(g.cx, g.y(0.58), "ENERGY", 8, a, WIDE, 900, extra='letter-spacing="4"'))
-    out.append(f'<rect x="{g.x}" y="{g.y(0.76)}" width="{g.w}" height="18" fill="{a}"/>')
-    out.append(flavor_text(g, g.y(0.76) + 12, 7, ink(a), WIDE, 900, maxlen=14))
-    return "".join(out)
-
-
-def ART_buckedup(g):
-    c = g.c
-    a = c["accent"]
-    fg = ink(a)
-    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{a}"/>',
-           f'<rect x="{g.x}" y="{g.y(0.40)}" width="{g.w}" height="{g.h * 0.30:.1f}" fill="#111"/>']
-    # deer head with antlers
-    x, y = g.cx, g.y(0.25)
-    def side(s):
-        return (f'<path d="M{x + s * 5} {y - 4} C{x + s * 9} {y - 14},{x + s * 18} {y - 18},{x + s * 24} {y - 32} '
-                f'M{x + s * 13} {y - 14} L{x + s * 24} {y - 16} M{x + s * 19} {y - 22} L{x + s * 15} {y - 33} '
-                f'M{x + s * 22} {y - 28} L{x + s * 31} {y - 29}" stroke="#111" stroke-width="3.6" fill="none" stroke-linecap="round"/>')
-    out.append(side(1) + side(-1))
-    out.append(f'<path d="M{x - 7} {y - 6} Q{x} {y - 10} {x + 7} {y - 6} L{x + 4} {y + 10} Q{x} {y + 14} {x - 4} {y + 10} Z" fill="#111"/>'
-               f'<path d="M{x - 7} {y - 5} l-6 -3 3 6 z M{x + 7} {y - 5} l6 -3 -3 6 z" fill="#111"/>')
-    out.append(text(g.cx, g.y(0.40) + 20, "BUCKED", 15, "#fff", WIDE, 900, fit=g.w - 14, extra="force"))
-    out.append(text(g.cx, g.y(0.40) + 38, "UP", 17, a, WIDE, 900))
-    out.append(text(g.cx, g.y(0.40) + 48, "ENERGY", 5, "#fff", SANS, 800, extra='letter-spacing="3"'))
-    out.append(flavor_text(g, g.y(0.80), 6.5, fg, WIDE, 900, maxlen=13, width=g.w - 16))
-    out.append(text(g.cx, g.y(0.95), "300MG CAFFEINE · ZERO SUGAR", 3.4, fg, SANS, 800, fit=g.w - 14))
+    gid = f"rs-{slug(g.flavor)}"
+    g.bg = "#111111"
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{shade(a, 1.3)}"/>'
+           f'<stop offset="0.5" stop-color="{a}"/><stop offset="1" stop-color="{shade(a, 0.7)}"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="#0b0b0b"/>',
+           f'<rect x="{g.x}" y="{g.t - 4}" width="{g.w}" height="{g.y(0.08) - g.t + 4:.1f}" fill="url(#{gid})"/>',
+           text(g.cx, g.y(0.06), g.flavor.upper(), 4.6, "#111", SANS, 900, fit=g.w - 20, extra='letter-spacing="0.6"')]
+    # the name wraps around the can: STAR on the left edge, ROCK on the right
+    out.append(text(g.x + 24, g.y(0.15), "STAR", 15, a, WIDE, 900, anchor="end", extra='font-style="italic"'))
+    out.append(text(g.x + 24, g.y(0.185), "GY DRINK", 5, "#fff", WIDE, 900, anchor="end", extra='font-style="italic"'))
+    out.append(text(g.r - 24, g.y(0.15), "ROCK", 15, a, WIDE, 900, anchor="start", extra='font-style="italic"'))
+    out.append(text(g.r - 24, g.y(0.185), "ENER", 5, "#fff", WIDE, 900, anchor="start", extra='font-style="italic"'))
+    sy = g.y(0.45)
+    out.append(f'<polygon points="{star_pts(g.cx, sy, 40, 0.42)}" fill="url(#{gid})" stroke="#111" stroke-width="1.2"/>')
+    out.append(f'<polygon points="{star_pts(g.cx, sy, 33, 0.42)}" fill="none" stroke="#111" stroke-width="1.6"/>')
+    out.append(f'<g transform="translate({g.cx - 0.5} 0) scale(-1 1)">' + text(0, sy + 7, "R", 20, "#111", BLACK, 900, anchor="start") + "</g>")
+    out.append(text(g.cx + 0.5, sy + 7, "R", 20, "#111", BLACK, 900, anchor="start"))
+    out.append(text(g.cx, g.y(0.74), "SUSTAINS", 8, a, WIDE, 900, extra='font-style="italic"'))
+    out.append(text(g.cx, g.y(0.775), "MIND-BODY ENERGY", 4, "#fff", SANS, 900, extra='font-style="italic"'))
+    out.append(f'<rect x="{g.x}" y="{g.y(0.82)}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>')
+    for i in range(3):
+        bx = g.cx - 22 + i * 22
+        out.append(f'<circle cx="{bx}" cy="{g.y(0.875)}" r="5.2" fill="none" stroke="#111" stroke-width="0.7"/>'
+                   f'<path d="M{bx - 1.5} {g.y(0.875) - 3} l3 0 -2 2.4 2.5 0 -4 4 1 -3 -2 0 z" fill="#111"/>')
     return "".join(out)
 
 
@@ -513,17 +617,77 @@ def ART_zoa(g):
     c = g.c
     a = c["accent"]
     gid = f"zo-{slug(g.flavor)}"
-    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.25" stop-color="{c["body"]}"/>'
+    top = c.get("top", shade(a, 1.3))
+    g.bg = "#ffffff"
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.04" stop-color="{top}"/>'
+           f'<stop offset="0.45" stop-color="{a}"/><stop offset="0.85" stop-color="{c.get("bottom", shade(a, 0.75))}"/></linearGradient>',
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>',
+           f'<rect x="{g.x}" y="{g.t - 4}" width="{g.w}" height="{g.y(0.06) - g.t + 4:.1f}" fill="#fff"/>',
+           text(g.cx, g.y(0.048), "ZOA ENERGY", 3.4, shade(a, 0.6), SANS, 900, extra='letter-spacing="0.6"')]
+    for i, ln in enumerate(flavor_lines(g.flavor.upper(), 12)[:2]):
+        out.append(text(g.x + 8, g.y(0.09) + i * 5.5, ln, 5, "#fff", WIDE, 900, anchor="start", fit=g.w - 20))
+    out.append(text(g.x + 8, g.y(0.15), "FLAVOR WITH OTHER", 2.4, "#fff", SANS, 800, anchor="start"))
+    out.append(text(g.x + 8, g.y(0.17), "NATURAL FLAVORS", 2.4, "#fff", SANS, 800, anchor="start"))
+    # huge ZOA running down the can, with a round emblem in the O
+    out.append(vtext(g.cx - 14, g.y(0.52), "ZOA", 44, "#fff", WIDE, 900, fit=g.h * 0.62, rot=90, extra="force"))
+    ex, ey = g.cx - 2, g.y(0.52)
+    out.append(f'<circle cx="{ex}" cy="{ey}" r="12" fill="#fff"/>'
+               f'<circle cx="{ex}" cy="{ey}" r="9.5" fill="none" stroke="{shade(a, 0.7)}" stroke-width="0.8"/>'
+               f'<path d="M{ex - 7} {ey} q3.5 -5 7 0 t7 0 M{ex - 7} {ey + 3.5} q3.5 -5 7 0 t7 0 M{ex - 7} {ey - 3.5} q3.5 -5 7 0 t7 0" '
+               f'stroke="{shade(a, 0.7)}" stroke-width="1" fill="none"/>')
+    out.append(f'<rect x="{g.x}" y="{g.y(0.84)}" width="{g.w}" height="{g.h}" fill="#fff"/>')
+    out.append(text(g.cx, g.y(0.885), "ZERO SUGAR", 6, shade(a, 0.65), WIDE, 900, fit=g.w - 14))
+    out.append(text(g.cx, g.y(0.915), "ENERGY DRINK", 3.4, "#222", SANS, 900, extra='letter-spacing="0.8"'))
+    return "".join(out)
+
+
+def ART_buckedup(g):
+    c = g.c
+    a = c["accent"]
+    a2 = c.get("grad", shade(a, 1.45))
+    gid = f"bu-{slug(g.flavor)}"
+    g.bg = "#111111"
+    out = [f'<linearGradient id="{gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{a2}"/>'
            f'<stop offset="1" stop-color="{a}"/></linearGradient>',
-           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="url(#{gid})"/>']
-    out.append(vtext(g.x + 26, g.y(0.46), "ZOA", 30, c["text"], WIDE, 900, fit=g.h * 0.4, extra="force"))
-    out.append(vtext(g.x + 36, g.y(0.46), "ENERGY", 6, c["text"], SANS, 800, extra='letter-spacing="3"'))
-    for i in range(3):
-        yy = g.y(0.74) + i * 6
-        out.append(f'<path d="M{g.x} {yy} q8.5 -5 17 0 t17 0 t17 0 t17 0" stroke="#fff" stroke-width="2" fill="none" opacity="0.7"/>')
-    out.append(text(g.r - 8, g.y(0.15), "PLANT", 4.5, c["text"], SANS, 800, anchor="end"))
-    out.append(text(g.r - 8, g.y(0.19), "POWERED", 4.5, c["text"], SANS, 800, anchor="end"))
-    out.append(flavor_text(g, g.y(0.9), 6, ink(a), SANS, 900, maxlen=14))
+           f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="#111"/>']
+    # deer head: antlers and a shield-shaped face
+    x, y = g.cx, g.y(0.3)
+
+    def side(s):
+        return (f'<path d="M{x + s * 5} {y - 6} C{x + s * 9} {y - 16},{x + s * 20} {y - 18},{x + s * 27} {y - 34} '
+                f'M{x + s * 13} {y - 15} L{x + s * 26} {y - 18} M{x + s * 20} {y - 23} L{x + s * 17} {y - 36} '
+                f'M{x + s * 24} {y - 29} L{x + s * 34} {y - 30}" stroke="url(#{gid})" stroke-width="3.6" fill="none" stroke-linecap="round"/>')
+    out.append(side(1) + side(-1))
+    out.append(f'<path d="M{x - 9} {y - 7} L{x + 9} {y - 7} L{x + 6} {y + 9} L{x} {y + 15} L{x - 6} {y + 9} Z" fill="url(#{gid})"/>'
+               f'<path d="M{x - 9} {y - 6} l-8 -4 4 8 z M{x + 9} {y - 6} l8 -4 -4 8 z" fill="url(#{gid})"/>'
+               f'<path d="M{x - 5} {y - 1} l3 2 M{x + 5} {y - 1} l-3 2" stroke="#111" stroke-width="1.2"/>')
+    out.append(text(g.cx, g.y(0.46), "BUCKED UP", 12, "#fff", WIDE, 900, fit=g.w - 14, extra="force"))
+    out.append(text(g.cx + 6, g.y(0.505), "ENERGY", 7, f"url(#{gid})", WIDE, 900, extra='letter-spacing="1.5"'))
+    lines = flavor_lines(g.flavor.upper(), 9)[:2]
+    for i, ln in enumerate(lines):
+        out.append(text(g.cx, g.y(0.66) + i * 13, ln, 14, f"url(#{gid})", WIDE, 900, fit=g.w - 12,
+                        extra='stroke="#fff" stroke-width="0.8" paint-order="stroke"'))
+    k = fruit_kind(g.flavor)
+    for fx, fy, fs in ((g.cx - 18, g.y(0.84), 6), (g.cx + 2, g.y(0.86), 7), (g.cx + 20, g.y(0.84), 6)):
+        out.append(fruit(k if k != "bubbles" else "berry", fx, fy, fs, a))
+    out.append(text(g.cx, g.y(0.95), "300MG CAFFEINE · ZERO SUGAR", 3.2, "#fff", SANS, 800, fit=g.w - 16))
+    return "".join(out)
+
+
+def ART_3d(g):
+    c = g.c
+    a = c.get("can", c["accent"])
+    fg = ink(a, "#111111", "#ffffff")
+    g.bg = a
+    out = [f'<rect x="{g.x}" y="{g.t}" width="{g.w}" height="{g.h}" fill="{a}"/>']
+    for i, ln in enumerate(flavor_lines(g.flavor.upper(), 12)[:2]):
+        out.append(text(g.cx - 4, g.y(0.07) + i * 6, ln, 5.4, fg, WIDE, 900, fit=g.w - 30))
+    out.append(text(g.cx - 4, g.y(0.07) + 9 + (len(flavor_lines(g.flavor.upper(), 12)[:2]) - 1) * 6,
+                    "NATURALLY AND ARTIFICIALLY FLAVORED", 2, fg, SANS, 700, fit=g.w - 36))
+    size = 64
+    out.append(vtext(g.cx + 4, g.y(0.55), "3D", size, fg, WIDE, 900, fit=g.h * 0.5, extra="force"))
+    out.append(vtext(g.cx + 18, g.y(0.55), "ENERGY", 11, fg, WIDE, 900, extra='letter-spacing="0.5"'))
+    out.append(text(g.cx, g.y(0.9), "ENERGY DRINK", 3.4, fg, SANS, 900, extra='letter-spacing="0.6"'))
     return "".join(out)
 
 
@@ -594,7 +758,7 @@ def ART_generic(g):
 
 SIZE_LABEL = {
     "tall": "16 FL OZ (473 mL)", "sleek": "12 FL OZ (355 mL)",
-    "slim": "8.4 FL OZ (250 mL)", "stubby": "11 FL OZ (325 mL)",
+    "slim": "8.4 FL OZ (250 mL)", "slim12": "12 FL OZ (355 mL)", "stubby": "11 FL OZ (325 mL)",
 }
 
 
@@ -613,7 +777,7 @@ def can_svg(brand, flavor=None):
     lry = round(ry * 0.9, 1)
     tw = round(trx * 0.55, 1)           # pull tab width
     label = f"{brand['name']} {flavor} can, Second Wind art"
-    size_col = ink(g.c["body"])
+    size_col = ink(getattr(g, "bg", g.c["body"]))
     body_path = f"M{x} {t} A{rx} {ry} 0 0 0 {r} {t} L{r} {b} A{rx} {ry} 0 0 1 {x} {b} Z"
     H = round(g.h + ry * 2, 1)
     ty = round(t - ry, 1)

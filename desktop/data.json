@@ -1,11 +1,11 @@
 {
- "version": "3.1.1",
+ "version": "3.2.0",
  "default": "redbull",
  "brands": [
   {
    "id": "redbull",
    "name": "Red Bull",
-   "size": "8.4 oz can",
+   "size": "12 oz can",
    "sip": "*crack* ... a sharp fizz. Wings: deployed.",
    "vibe": "Classic wings energy. Crisp, a little sweet, very focused.",
    "purpose": {
@@ -315,6 +315,10 @@
      "slug": "citrus"
     },
     {
+     "name": "Blue Raspberry",
+     "slug": "blue-raspberry"
+    },
+    {
      "name": "Sour Patch Kids Blue Raspberry",
      "slug": "sour-patch-kids-blue-raspberry"
     },
@@ -547,6 +551,10 @@
     {
      "name": "Frozen Bombsicle",
      "slug": "frozen-bombsicle"
+    },
+    {
+     "name": "Hawaiian Punch Fruit Juicy Red",
+     "slug": "hawaiian-punch-fruit-juicy-red"
     },
     {
      "name": "Orange Slice",
