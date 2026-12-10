@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.2.0 (2026-12-10)
+
+- Can art redrawn from photos of the real cans, so each brand looks much closer to what's on the shelf: logo placement, colors, layout and flavor art.
+  - Ryse: flavor name up top, square logo, spaced-out RYSE, FUEL ENERGY.
+  - C4: flavor-colored can with a giant black C4, SPORT + FITNESS pill.
+  - Ghost: flavor-colored can with GHOST running up the side and the little ghost up top.
+  - Alani Nu: script logo running up the can, fruit art, white bottom band.
+  - Celsius: white can with the big C mark, fruit slice and the flavor in color.
+  - Bang: silver can with the round b logo and the slanted top band.
+  - Reign: black can with the crown and emblem, REIGN across the middle.
+  - Rockstar: black can with the big gold star, name wrapped around the top, gold bottom band.
+  - Zoa: fading flavor colors with ZOA running down the can.
+  - Bucked Up: black can with a color-fade deer and big flavor lettering.
+  - 3D: plain flavor-colored can with a huge sideways 3D.
+  - Red Bull: now the 12 oz can, with the blue and silver panels.
+- Flavors from the photos added: C4 Hawaiian Punch Fruit Juicy Red and Ghost Blue Raspberry.
+- Flavor art is simple fruit (orange slice, cherries, berries, watermelon and more). Mascot characters from licensed flavors are not drawn.
+
 ## 3.1.1 (2026-11-22)
 
 - The project is now called SecondWind on GitHub. All links point to the new home: https://iordaixl.github.io/SecondWind/ (short link: https://iordaixl.github.io/SecondWind/get/).

@@ -283,7 +283,7 @@
         "Cream Soda": "#e9c46a",
         "Frosted Lemonade": "#ffe066",
         "White Mystery Airheads": "#d9dde3",
-        "Root Beer Float": "#7a3b1d",
+        "Root Beer Float": "#7a2a22",
         "Firecracker Popsicle": "#e63946",
         "Cotton Candy": "#f9a8d4",
         "Sour Punch Blue Raspberry": "#2563eb",
@@ -316,6 +316,7 @@
       "motif": "ghost",
       "flavors": [
         "Citrus",
+        "Blue Raspberry",
         "Sour Patch Kids Blue Raspberry",
         "Sour Patch Kids Redberry",
         "Swedish Fish",
@@ -348,7 +349,8 @@
         "Sour Pink Lemonade": "#ff8fb1",
         "'Merica Pop": "#e63946",
         "7UP": "#1fa64a",
-        "A&W Root Beer": "#a0522d"
+        "A&W Root Beer": "#a0522d",
+        "Blue Raspberry": "#3b5bff"
       },
       "purpose": {
         "mode": "Distraction Purge",
@@ -537,6 +539,7 @@
       "motif": "hazard",
       "flavors": [
         "Frozen Bombsicle",
+        "Hawaiian Punch Fruit Juicy Red",
         "Orange Slice",
         "Jolly Rancher Watermelon",
         "Popsicle Grape",
@@ -561,7 +564,11 @@
         "Jolly Rancher Green Apple": "#84cc16",
         "Mango Foxtrot": "#f59e0b",
         "Strawberry Blast": "#f43f5e",
-        "Cherry Limeade": "#e0284a"
+        "Cherry Limeade": "#e0284a",
+        "Hawaiian Punch Fruit Juicy Red": {
+          "accent": "#ffd400",
+          "top": "#e3262f"
+        }
       },
       "purpose": {
         "mode": "Heavy Burst",
@@ -613,7 +620,7 @@
         "Juicy Peach": "#ffc29a",
         "Watermelon Wave": "#ff6b8a",
         "Orange Kiss": "#ffa94d",
-        "Cherry Slush": "#ff5b7f",
+        "Cherry Slush": "#e0243f",
         "Blue Slush": "#74c0fc",
         "Pink Slush": "#ff8fc7",
         "Lime Slush": "#a9e34b",
@@ -790,7 +797,10 @@
         "Watermelon Grape": "#c026d3",
         "Cucumber Lime": "#7ee08a",
         "Strawberry Lemonade": "#fb7185",
-        "Citrus Frost": "#fde047",
+        "Citrus Frost": {
+          "accent": "#fde047",
+          "can": "#f4f4f2"
+        },
         "Spicy Mango": "#f97316"
       },
       "purpose": {
@@ -833,7 +843,10 @@
       "flavor_colors": {
         "Blood Raz": "#c1121f",
         "Rocket Pop": "#2f6bff",
-        "Miami Vice": "#ff6fae",
+        "Miami Vice": {
+          "accent": "#ff2d95",
+          "grad": "#38c8ff"
+        },
         "Grape Gainz": "#7b2cbf",
         "Swole Whip": "#ffb36b",
         "Watermelon": "#ff5c7a",
@@ -882,7 +895,11 @@
         "White Peach": "#ffb4a2",
         "Strawberry Watermelon": "#ff5c7a",
         "Green Apple": "#7cc242",
-        "Mango Splash": "#ffb000",
+        "Mango Splash": {
+          "accent": "#ff8a1f",
+          "top": "#3fae49",
+          "bottom": "#e8322c"
+        },
         "Cherry Limeade": "#c8102e",
         "Frosted Grape": "#7b4fd6",
         "Lemon Lime": "#8bd13a",

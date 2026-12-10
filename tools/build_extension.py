@@ -24,7 +24,7 @@ EXT = os.path.join(ROOT, "extension")
 DATA = json.load(open(os.path.join(ROOT, "data", "brands.json"), encoding="utf-8"))
 VERSION = open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip()
 
-SIZE = {"tall": "16 oz", "sleek": "12 oz", "slim": "8.4 oz", "stubby": "11 oz"}
+SIZE = {"tall": "16 oz", "sleek": "12 oz", "slim": "8.4 oz", "slim12": "12 oz", "stubby": "11 oz"}
 SIZE_OVERRIDE = {"coffee": "cup", "tea": "cup"}
 
 # Sites where the button shows up.
