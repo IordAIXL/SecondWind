@@ -18,9 +18,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
 
@@ -78,13 +78,13 @@ jobs:
             for ($i = 0; $i -lt $b.Length; $i += 3000) { Write-Host "SHOT $($f.Name) $($b.Substring($i, [Math]::Min(3000, $b.Length - $i)))" }
           }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: second-wind-store-package
           path: out/*.msixbundle
           if-no-files-found: error
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: shots/*.png
